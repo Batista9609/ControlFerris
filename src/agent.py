@@ -3,7 +3,7 @@ import os
 import time
 from openai import OpenAI
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = OpenAI(api_key=os.getenv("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"))
 modelo = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 PALABRAS = ["tren", "retraso", "incidencia", "linea", "estacion",
