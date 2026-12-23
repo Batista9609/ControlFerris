@@ -1,9 +1,6 @@
 # Centro de control ferroviario con IA agéntica
 
-Prototipo de centro de control para la red ferroviaria española. Detecta
-retrasos anómalos, genera alertas priorizadas y permite preguntar en
-lenguaje natural tanto por el estado de la red como por los protocolos
-de actuación.
+Prototipo de centro de control para la red ferroviaria española. Detecta retrasos anómalos, genera alertas priorizadas y permite preguntar en lenguaje natural tanto por el estado de la red como por los protocolos de actuación.
 
 ## Componentes
 
