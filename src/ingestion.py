@@ -5,6 +5,7 @@ from datetime import datetime
 
 URL = "https://radardetrenes.com/api/v1/fleet?type=all"
 
+
 def bajar_trenes():
     try:
         r = requests.get(URL, timeout=10)
@@ -32,6 +33,7 @@ def bajar_trenes():
     with open("data/trains.json", "w") as f:
         json.dump(trenes, f, indent=2)
     return trenes
+
 
 if __name__ == "__main__":
     bajar_trenes()
