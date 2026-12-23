@@ -1,6 +1,6 @@
 streamlit==1.40.0
 requests==2.32.3
-openai==1.55.3
+openai>=1.55.3
 chromadb==0.5.20
 python-dotenv==1.0.1
 pandas==2.2.3
