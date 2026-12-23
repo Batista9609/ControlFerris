@@ -2,6 +2,7 @@ import os
 import chromadb
 from chromadb.utils import embedding_functions
 
+
 def abrir_coleccion():
     client = chromadb.PersistentClient(path="data/chroma")
     ef = embedding_functions.DefaultEmbeddingFunction()
@@ -21,6 +22,7 @@ def abrir_coleccion():
         print("indexados los docs")
     return col
 
+
 def buscar(q, k=3):
     col = abrir_coleccion()
     if col.count() == 0:
@@ -30,6 +32,7 @@ def buscar(q, k=3):
     for doc, meta in zip(res["documents"][0], res["metadatas"][0]):
         salida.append({"texto": doc, "fuente": meta["fuente"]})
     return salida
+
 
 if __name__ == "__main__":
     for r in buscar("retraso de 25 minutos"):
