@@ -2,15 +2,21 @@ import json
 import os
 import time
 from openai import OpenAI
+from dotenv import load_dotenv
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-modelo = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+load_dotenv(override=True)
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+)
+modelo = os.getenv("OPENAI_MODEL", "deepseek-v4-1-flash-1214")
 
 PALABRAS = ["tren", "retraso", "incidencia", "linea", "estacion",
             "protocolo", "alerta", "ave", "renfe", "cercanias", "demora"]
 
+
 def metricas(sumar_error=False):
-    # lee, suma, guarda. asi de simple
     try:
         m = json.load(open("data/metrics.json"))
     except:
@@ -21,11 +27,14 @@ def metricas(sumar_error=False):
     json.dump(m, open("data/metrics.json", "w"))
     return m
 
+
 def ver_trenes():
     return json.load(open("data/trains.json"))
 
+
 def ver_alertas():
     return json.load(open("data/alerts.json"))
+
 
 def buscar_docs(q):
     try:
@@ -35,8 +44,8 @@ def buscar_docs(q):
         print("rag fallo:", e)
         return []
 
+
 def elegir_herramienta(q):
-    # prompt sencillo, sin function calling
     prompt = 'Pregunta: "' + q + '"\nElige: trains, alerts o rag. Solo una palabra.'
     r = client.chat.completions.create(
         model=modelo,
@@ -45,11 +54,11 @@ def elegir_herramienta(q):
     )
     return r.choices[0].message.content.strip().lower()
 
+
 def responder(pregunta):
     t0 = time.time()
     q = pregunta.lower()
 
-    # guardrail 1: dominio
     ok = False
     for p in PALABRAS:
         if p in q:
@@ -59,7 +68,6 @@ def responder(pregunta):
         metricas()
         return {"respuesta": "Fuera de alcance, solo hablo de la red ferroviaria.", "fuentes": []}
 
-    # elegir herramienta
     try:
         h = elegir_herramienta(pregunta)
     except Exception as e:
@@ -76,12 +84,10 @@ def responder(pregunta):
         datos = ver_trenes()
         fuentes = ["data/trains.json"]
 
-    # guardrail 2: sin datos
     if not datos:
         metricas()
         return {"respuesta": "No tengo datos para eso.", "fuentes": []}
 
-    # respuesta con llm
     resumen = json.dumps(datos)[:1200]
     try:
         r = client.chat.completions.create(
@@ -97,5 +103,4 @@ def responder(pregunta):
         texto = "No pude consultar el modelo. Datos: " + resumen[:300]
 
     metricas()
-    # guardrail 3: fuentes siempre
     return {"respuesta": texto, "fuentes": fuentes}
